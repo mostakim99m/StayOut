@@ -1,0 +1,10 @@
+<resources>
+    <color name="ic_bg">#3949AB</color>
+    <color name="app_bg">#0F1226</color>
+    <color name="nav_bg">#181C3D</color>
+    <style name="Theme.StayOut" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:navigationBarColor">@color/nav_bg</item>
+    </style>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">StayOut</string>
+    <string name="service_label">StayOut app blocker</string>
+    <string name="service_description">StayOut uses this to see which app is open, so it can block apps you chose, enforce daily limits and keep you out of the phone during a lock. In strict mode it also checks Settings pages for StayOut, and it looks for the YouTube Shorts / Instagram Reels player if you turn that on. Nothing is stored or sent anywhere.</string>
+</resources>
