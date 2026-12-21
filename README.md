@@ -14,7 +14,7 @@ An Android app for focused phone use: timed full-phone lock, app and website blo
 
 ## Install
 
-1. Download the latest `StayOut.apk` from **[Releases](https://github.com/mostakim99m/StayOut/releases/latest)**.
+1. Download the latest `StayOut-x.y.z.apk` from **[Releases](https://github.com/mostakim99m/StayOut/releases/latest)**.
 2. Open it on your phone and allow *Install unknown apps* when asked. New versions install over the old one.
 3. In **Settings**, grant all permissions (Accessibility, Usage access, battery: Unrestricted).
 4. On Android 13+, if Accessibility is greyed out: **App info › ⋮ › Allow restricted settings**.

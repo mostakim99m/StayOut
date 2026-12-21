@@ -84,11 +84,13 @@ jobs:
           ver=$("$aapt2" dump badging "$APP_NAME.apk" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
           echo "Version: $ver"
           echo "VERSION=$ver" >> "$GITHUB_ENV"
+          mv "$APP_NAME.apk" "$APP_NAME-$ver.apk"
+          echo "APK=$APP_NAME-$ver.apk" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.APP_NAME }}-apk
-          path: ${{ env.APP_NAME }}.apk
+          path: ${{ env.APK }}
 
       # Builds can start late and out of order; only the newest commit may become the release.
       - name: Is this still the newest commit?
@@ -98,13 +100,28 @@ jobs:
           if [ "$head" = "$(git rev-parse HEAD)" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"
           else echo "yes=false" >> "$GITHUB_OUTPUT"; echo "Newer commit $head exists, skipping release"; fi
 
+      - name: Remove older files from this release
+        if: steps.newest.outputs.yes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null |
+            while read -r a; do
+              if [ "$a" != "$APK" ]; then gh release delete-asset "v$VERSION" "$a" -R "$GITHUB_REPOSITORY" -y; fi
+            done || true
+
       - uses: softprops/action-gh-release@v2
         if: steps.newest.outputs.yes == 'true'
         with:
           tag_name: v${{ env.VERSION }}
           name: ${{ env.APP_TITLE }} ${{ env.VERSION }}
-          body: "Download **${{ env.APP_NAME }}.apk** below and open it on your phone to install. New versions install over the old one."
-          files: ${{ env.APP_NAME }}.apk
+          body: |
+            An Android app for focused phone use: timed full-phone lock, app and website blocking, daily limits and Shorts/Reels blocking.
+
+            **${{ env.APK }}** — download it and open it on your phone to install. New versions install over the old one.
+
+            Requires Android 8.0 or newer.
+          files: ${{ env.APK }}
           overwrite_files: true
           make_latest: true
 
