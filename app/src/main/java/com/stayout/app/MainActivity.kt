@@ -1491,7 +1491,15 @@ private fun SettingsTab(
                 color = TextDim, fontSize = 13.sp
             )
         }
-        Spacer(Modifier.height(12.dp))
+        val version = remember { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty() }
+        Column(
+            Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("StayOut", color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text("Version $version", color = TextDim, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+            Text("Developed by Mostakim Alam", color = TextDim, fontSize = 13.sp)
+        }
     }
 
     if (pickAllowed) {

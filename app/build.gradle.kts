@@ -13,7 +13,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 9
-        versionName = "6.3"
+        versionName = "6.4"
     }
 
     // Always the same key, so new builds install over the old app. Never change it.
