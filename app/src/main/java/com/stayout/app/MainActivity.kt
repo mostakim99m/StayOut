@@ -2,6 +2,9 @@
 
 package com.stayout.app
 
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -107,6 +110,48 @@ import kotlin.math.roundToInt
 
 // ------------------------------------------------------------------ "Midnight" theme
 
+/** Shown once, the first time the app opens: what it is, its version and who made it. */
+@Composable
+private fun FirstRunAbout() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("about", Context.MODE_PRIVATE) }
+    var show by remember { mutableStateOf(!prefs.getBoolean("shown", false)) }
+    if (!show) return
+    val close = { prefs.edit().putBoolean("shown", true).apply(); show = false }
+    val icon = remember {
+        val d = context.packageManager.getApplicationIcon(context.packageName)
+        val b = android.graphics.Bitmap.createBitmap(192, 192, android.graphics.Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, 192, 192); d.draw(android.graphics.Canvas(b))
+        b.asImageBitmap()
+    }
+    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    androidx.compose.ui.window.Dialog(onDismissRequest = close) {
+        Column(
+            Modifier
+                .padding(16.dp)
+                .background(Card1, RoundedCornerShape(28.dp))
+                .border(1.dp, Outline, RoundedCornerShape(28.dp))
+                .padding(26.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(icon, null, Modifier.size(72.dp).clip(RoundedCornerShape(20.dp)))
+            Text("StayOut", color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
+            Text("Version $version", color = TextDim, fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(
+                "Lock your phone for a while, block apps and websites, set daily limits and hide Shorts and Reels.",
+                color = TextMain, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp),
+            )
+            Text("Developed by Mostakim Alam", color = TextDim, fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp))
+            Button(
+                onClick = close,
+                colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = Ink),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.padding(top = 20.dp).fillMaxWidth().height(50.dp),
+            ) { Text("Get started", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
 private val Bg = Color(0xFF0F1226)
 private val Card1 = Color(0xFF181C3D)
 private val Card2 = Color(0xFF232958)
@@ -160,7 +205,7 @@ class MainActivity : FragmentActivity() {
         unlocked.value = !Prefs.appLock(this)
         setContent {
             MaterialTheme(colorScheme = AppColors) {
-                if (unlocked.value) App(resumeTick.intValue) else AppLockScreen { authenticate() }
+                if (unlocked.value) { App(resumeTick.intValue); FirstRunAbout() } else AppLockScreen { authenticate() }
             }
         }
     }
@@ -1496,9 +1541,8 @@ private fun SettingsTab(
             Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("StayOut", color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Text("Version $version", color = TextDim, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
-            Text("Developed by Mostakim Alam", color = TextDim, fontSize = 13.sp)
+            Text("StayOut $version", color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text("Developed by Mostakim Alam", color = TextDim, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
         }
     }
 
